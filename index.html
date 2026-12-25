@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Reminder System | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">💊</div>
+            <h2>Medicine<br>Reminder</h2>
+        </div>
+
+        <nav class="navigation">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('add_medicine') }}" class="nav-link">
+                <span>💊</span> Add Medicine
+            </a>
+
+            <a href="{{ url_for('schedule') }}" class="nav-link">
+                <span>▦</span> Schedule
+            </a>
+
+            <a href="{{ url_for('history') }}" class="nav-link">
+                <span>◷</span> History
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-illustration">🧴</div>
+            <p>Take your medicine on time!</p>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="top-header">
+
+            <div>
+                <h1>👋 Welcome, {{ session.get('user_name', session.get('user', 'User')) }}!</h1>
+                <p>Stay healthy and take care of yourself 💙</p>
+            </div>
+
+            <div class="profile">
+                <div class="profile-avatar">👩🏻</div>
+                <div>
+                    <strong>{{ session.get('user_name', 'User') }}</strong>
+                    <small>My Account</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary-grid">
+
+            <div class="summary-card blue-card">
+                <div class="summary-icon">💊</div>
+                <div>
+                    <p>Total Medicines</p>
+                    <h2>{{ total_medicines }}</h2>
+                </div>
+            </div>
+
+            <div class="summary-card green-card">
+                <div class="summary-icon">📅</div>
+                <div>
+                    <p>Today's Schedules</p>
+                    <h2>{{ today_count }}</h2>
+                </div>
+            </div>
+
+            <div class="summary-card orange-card">
+                <div class="summary-icon">⌛</div>
+                <div>
+                    <p>Pending Doses</p>
+                    <h2>{{ pending_count }}</h2>
+                </div>
+            </div>
+
+            <div class="summary-card purple-card">
+                <div class="summary-icon">✓</div>
+                <div>
+                    <p>Taken Today</p>
+                    <h2>{{ taken_count }}</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- SCHEDULE AND PROGRESS -->
+        <section class="middle-grid">
+
+            <!-- TODAY'S SCHEDULE -->
+            <div class="panel schedule-panel">
+
+                <div class="panel-heading">
+                    <h2>📅 Today's Schedule</h2>
+                    <a href="{{ url_for('schedule') }}">View All →</a>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for item in today_schedules %}
+                            <tr>
+                                <td>
+                                    <div class="medicine-name">
+                                        <span class="small-pill">💊</span>
+                                        <strong>{{ item.medicine_name }}</strong>
+                                    </div>
+                                </td>
+
+                                <td>{{ item.schedule_time }}</td>
+
+                                <td>
+                                    <span class="status {{ item.status|lower }}">
+                                        {{ item.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <form class="status-form"
+                                          action="{{ url_for('update_status', schedule_id=item.id) }}"
+                                          method="POST">
+
+                                        <select name="status" required>
+                                            <option value="Pending"
+                                                {% if item.status == 'Pending' %}selected{% endif %}>
+                                                Pending
+                                            </option>
+
+                                            <option value="Taken"
+                                                {% if item.status == 'Taken' %}selected{% endif %}>
+                                                Taken
+                                            </option>
+
+                                            <option value="Missed"
+                                                {% if item.status == 'Missed' %}selected{% endif %}>
+                                                Missed
+                                            </option>
+                                        </select>
+
+                                        <button type="submit" class="update-button">
+                                            Update
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="empty-message">
+                                    <div class="empty-icon">💊</div>
+                                    <strong>No medicines scheduled today</strong>
+                                    <p>Add a medicine and create a schedule to see it here.</p>
+                                    <a href="{{ url_for('schedule') }}" class="empty-link">
+                                        Create Schedule
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <!-- MEDICINE PROGRESS -->
+            <div class="panel progress-panel">
+
+                <div class="panel-heading">
+                    <h2>📊 Medicine Progress</h2>
+                </div>
+
+                {% set progress = ((taken_count / today_count) * 100)|round|int if today_count else 0 %}
+
+                <div class="progress-content">
+
+                    <div class="progress-circle"
+                         style="--progress: {{ progress }}%;">
+                        <div class="progress-inner">
+                            <h2>{{ progress }}%</h2>
+                            <p>Taken</p>
+                        </div>
+                    </div>
+
+                    <div class="progress-legend">
+                        <p><span class="dot taken-dot"></span> Taken <strong>{{ taken_count }}</strong></p>
+                        <p><span class="dot pending-dot"></span> Pending <strong>{{ pending_count }}</strong></p>
+                        <p><span class="dot missed-dot"></span> Missed <strong>{{ today_count - taken_count - pending_count }}</strong></p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTTOM SECTION -->
+        <section class="bottom-grid">
+
+            <!-- HEALTH TIPS -->
+            <div class="panel health-panel">
+
+                <div class="panel-heading">
+                    <h2>⭐ Health Tips</h2>
+                </div>
+
+                <div class="health-content">
+                    <div class="health-icon">💡</div>
+
+                    <div>
+                        <h3>Take your medicines responsibly</h3>
+                        <p>Always follow the dosage and instructions prescribed by your doctor.</p>
+                        <small>A healthy you is a happy you! 💙</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- RECENT ACTIVITY -->
+            <div class="panel activity-panel">
+
+                <div class="panel-heading">
+                    <h2>◷ Recent Activity</h2>
+                    <a href="{{ url_for('history') }}">View History →</a>
+                </div>
+
+                <div class="activity-list">
+
+                    {% for item in today_schedules %}
+                    <div class="activity-item">
+
+                        <span class="activity-dot
+                            {% if item.status == 'Taken' %}activity-taken
+                            {% elif item.status == 'Missed' %}activity-missed
+                            {% else %}activity-pending{% endif %}">
+                        </span>
+
+                        <div class="activity-description">
+                            <strong>{{ item.medicine_name }}</strong>
+                            <p>Status: {{ item.status }}</p>
+                        </div>
+
+                        <small>{{ item.schedule_time }}</small>
+
+                    </div>
+
+                    {% else %}
+                    <div class="activity-empty">
+                        <span>📋</span>
+                        <p>No activity available yet.</p>
+                        <small>Your schedule records will appear here.</small>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            Medicine Reminder System © 2026 | Stay Healthy 💙
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
