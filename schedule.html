@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicine Schedule</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h2>Medicine Reminder System</h2>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('view_medicines') }}">My Medicines</a>
+        <a href="{{ url_for('history') }}">History</a>
+    </nav>
+</header>
+
+<main class="panel">
+    <h1>Schedule Medicine</h1>
+
+    {% if medicines %}
+    <form method="POST">
+        <label>Select Medicine</label>
+        <select name="medicine_id" required>
+            <option value="">Choose medicine</option>
+            {% for m in medicines %}
+            <option value="{{ m.id }}">{{ m.name }} - {{ m.dosage }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Date</label>
+        <input type="date" name="schedule_date" required>
+
+        <label>Time</label>
+        <input type="time" name="schedule_time" required>
+
+        <button type="submit">Save Schedule</button>
+    </form>
+    {% else %}
+        <p>No medicines available. Please add a medicine first.</p>
+        <a href="{{ url_for('add_medicine') }}">Add Medicine</a>
+    {% endif %}
+</main>
+</body>
+</html>
