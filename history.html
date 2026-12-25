@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicine History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h2>Medicine Reminder System</h2>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('schedule') }}">Schedule</a>
+    </nav>
+</header>
+
+<main class="panel">
+    <h1>Medicine History</h1>
+
+    {% if records %}
+    <table>
+        <tr>
+            <th>Medicine</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Update</th>
+        </tr>
+
+        {% for r in records %}
+        <tr>
+            <td>{{ r.medicine_name }}</td>
+            <td>{{ r.schedule_date }}</td>
+            <td>{{ r.schedule_time }}</td>
+            <td>{{ r.status }}</td>
+            <td>
+                <form method="POST"
+                action="{{ url_for('update_status', schedule_id=r.id) }}">
+                    <select name="status">
+                        <option value="Pending" {% if r.status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Taken" {% if r.status == 'Taken' %}selected{% endif %}>Taken</option>
+                        <option value="Missed" {% if r.status == 'Missed' %}selected{% endif %}>Missed</option>
+                    </select>
+                    <button type="submit">Save</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>No medicine history available.</p>
+    {% endif %}
+</main>
+</body>
+</html>
