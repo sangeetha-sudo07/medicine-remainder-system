@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Medicine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h2>Medicine Reminder System</h2>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('view_medicines') }}">My Medicines</a>
+    </nav>
+</header>
+
+<main class="panel">
+    <h1>{% if editing %}Edit{% else %}Add{% endif %} Medicine</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Medicine Name</label>
+        <input type="text" name="name"
+        value="{{ medicine.name if medicine else '' }}" required>
+
+        <label>Dosage</label>
+        <input type="text" name="dosage"
+        value="{{ medicine.dosage if medicine else '' }}" required>
+
+        <label>Frequency</label>
+        <select name="frequency" required>
+            <option value="">Select frequency</option>
+            {% for f in ['Once a day','Twice a day','Three times a day','As prescribed'] %}
+            <option value="{{ f }}"
+            {% if medicine and medicine.frequency == f %}selected{% endif %}>
+                {{ f }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Start Date</label>
+        <input type="date" name="start_date"
+        value="{{ medicine.start_date if medicine else '' }}" required>
+
+        <label>End Date</label>
+        <input type="date" name="end_date"
+        value="{{ medicine.end_date if medicine else '' }}">
+
+        <label>Notes</label>
+        <textarea name="notes">{{ medicine.notes if medicine else '' }}</textarea>
+
+        <button type="submit">
+            {% if editing %}Update Medicine{% else %}Save Medicine{% endif %}
+        </button>
+    </form>
+</main>
+</body>
+</html>
